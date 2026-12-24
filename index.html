@@ -1,389 +1,132 @@
 <!DOCTYPE html>
-<html lang="pt-br">
-    <head>
-        <meta charset="utf-8">        
-        <title>Marco A S Cruz - Resume</title>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Currículo digital interativo de Marco Antônio da Silva Cruz — Engenharia de Soluções e Dados, Automação (RPA), ITAM, Observabilidade, Infraestrutura Híbrida e Gestão de Projetos Ágeis.">
+  <meta name="author" content="Marco Antônio da Silva Cruz">
+  <meta name="color-scheme" content="light dark">
+  <title>Marco Antônio da Silva Cruz — Currículo Digital Interativo</title>
+  <link rel="stylesheet" href="./statics/style.css">
+  <link rel="stylesheet" href="./statics/summary.css">
+  <!-- Inicialização imediata do tema (sem defer, evita flash visual ao carregar) -->
+  <script src="./statics/theme-init.js"></script>
+</head>
+<body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
 
-        <style>
-            * {
-                font-family: Verdana, sans-serif;
-                font-size: 15px;
-                color: #012E4A; 
-                margin: auto 3px auto 3px;
-                padding: 0;                          
-            }
-            a {
-                color: #036280;
-                text-decoration: none;
-            }
-            a:hover {
-                color: #378BA4;                
-                text-decoration: underline;
-            }
-            a:active{
-                color: #012E4A;                                             
-            }
-            p {
-                margin-top: 4px;
-                color: #036280;
-            }
-            ul, li{
-                color: #036280;
-                margin-left: 10px;
-                padding-left: 5px;
-            }
-            body {
-                background-color: #E8EDE7;
-            }
-            h1 {
-                margin: 0 0 25px 0;              
-                font-size: 30px;
-                text-align: center;
-            }
-            h2 {
-                font-size: 25px;
-                margin: 25px 0 10px 0;             
-            }
-            h3 {
-                font-size: 20px;
-                margin: 8px 0 8px 0;
-                
-            }
-            h4 {
-                font-size: 19px;
-                margin: 6px 0 6px 0;
-               
-            }
-            div {
-                margin: 0 0 1px 10px;
-                
-            }
-            ul {
-                margin: 0 0 0px 0;        
-            }
-            aside {
-                float: left;
+  <!-- ========================================================================
+       NAVEGAÇÃO SUPERIOR
+       ======================================================================== -->
+  <header class="top-nav" role="banner">
+    <div class="nav-inner">
+      <a href="#topo" class="nav-brand" aria-label="Voltar ao início do currículo">
+        <span class="brand-monogram" aria-hidden="true">MC</span>
+        <span>Marco Cruz</span>
+      </a>
 
-            }
-            .data {
-                color: #012E4A;
-                font-size: 14px;
-                font-style: oblique;
-                margin: 2px 2px;
-            }
-            #intro{
-                max-width: 100%;
-                margin: 10px 10px;
-                display: flex;
-                flex-direction: row;
-            }    
+      <nav aria-label="Navegação principal do currículo">
+        <ul class="nav-links" id="desktop-nav-links"></ul>
+      </nav>
 
-            #resumo {  
-                display: block;
-                max-width: 61%;
-                margin-left: auto;                      
-                margin-right: auto;
-                order: 1;
-            }    
+      <div class="nav-actions">
+        <div class="view-switcher sum-hide-mobile" role="group" aria-label="Escolher versão do currículo">
+          <button type="button" class="view-switch-btn active" id="btn-view-full" aria-pressed="true">Completa</button>
+          <button type="button" class="view-switch-btn" id="btn-view-summary" aria-pressed="false">Resumida (3 págs.)</button>
+        </div>
 
-            #contatos {
-                display: block;
-                margin-left: auto;                      
-                margin-right: auto;
-                max-width: 39%;
-                order: 2;                
-            }         
+        <button type="button" class="icon-btn hide-tablet" id="btn-toggle-all" aria-label="Expandir ou recolher todas as seções">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 15l5 5 5-5"></path>
+            <path d="M7 9l5-5 5 5"></path>
+          </svg>
+          <span class="btn-label" id="toggle-all-label">Recolher tudo</span>
+        </button>
 
-            #contatos > p{   
-                max-width: 100%;             
-                margin-top: 10px;
-            }
-            #contatos > p > img { 
-                display: block;               
-                margin-left: auto;
-                margin-right: auto;
-                max-width: 85px;                                
-                border-color: #012E4A;
-                border-style: solid;
-                border-width: 1px 1px 1px 1px;
-            }          
+        <button type="button" class="icon-btn" id="btn-theme" aria-label="Alternar tema claro e escuro" aria-pressed="false">
+          <span id="theme-icon" aria-hidden="true"></span>
+          <span class="btn-label" id="theme-label">Escuro</span>
+        </button>
 
-            #habilidades{
-                display: flex;
-                flex-direction: row;
-            }
+        <button type="button" class="icon-btn primary hide-tablet" id="btn-print" aria-label="Imprimir ou salvar currículo em PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9V2h12v7"></path>
+            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span class="btn-label">PDF / Imprimir</span>
+        </button>
 
-            #langs_db {                
-                order: 1;
-                width: 33%;
-                margin-left: auto;
-                margin-right: auto;
-            }
+        <button type="button" class="icon-btn mobile-menu-btn" id="btn-mobile-menu" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
 
-            #ciencia_dados {
-                order: 2;
-                width: 33%;
-                margin-left: auto;
-                margin-right: auto;
-            }
+    <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+      <ul id="mobile-nav-links"></ul>
+      <div class="mobile-drawer-actions">
+        <button type="button" class="icon-btn" id="btn-view-toggle-mobile">
+          Ver versão resumida (3 págs.)
+        </button>
+        <button type="button" class="icon-btn" id="btn-toggle-all-mobile">
+          <span id="toggle-all-label-mobile">Recolher tudo</span>
+        </button>
+        <button type="button" class="icon-btn primary" id="btn-print-mobile">
+          Imprimir / Salvar PDF
+        </button>
+      </div>
+    </div>
 
-            #sist_other {
-                order: 3;
-                width: 33%;
-                margin-left: auto;
-                margin-right: auto;
-            }          
-        </style>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  </header>
 
-    </head>
-    <body>
-        <header>
-            <div>
-                <H1>
-                    Marco Antônio da Silva Cruz
-                </H1>
-                <div>
-                    <h2>
-                        Objetivo:
-                    </h2>
-                    <p>
-                        Com as habilidades adquiridas ao longo da minha formação como Analista de Sistemas e Cientista de Dados; e do projeto de Machine Learning que ajudei a desenvolver, busco uma oportunidade de efetivação na área de Análise ou Ciência de Dados.
-                    </p>
-                </div>
-            </div>
-        </header>
-        <section id="intro">                                         
-                <div id="resumo">
-                    <h2>
-                        Resumo:
-                    </h2>
-                    <p>
-                        Carioca, apaixonado por tecnologia desde muito jovem, encontrou no desenvolvimento de 
-                        sistemas a sua real vocação e paixão.<br> Ao estudar bancos de dados, percebi que o verdadeiro ouro
-                        estava em analisar dados armazenados e buscar insights e padrões que pudessem gerar valor. O que me direcionou a 
-                        focar na área de dados e estudar mais profundamente SQL, Python, estatística e frameworks 
-                        de machine learning.
-                        Hoje, com um projeto que ajudei a desenvolver concluído, me considero pronto para agregar valor e caminhar em 
-                        direção a excelência junto a uma empresa com cultura data driven de forma sinérgica buscando
-                        desafios e realizações.
-                    </p>
-                </div>
-                <div id="contatos">                                    
-                    <h2>
-                        Contatos:
-                    </h2>
-                    <p>
-                        Tel: +55 21 97122-5237<br>
-                        E-mail: <a href="mailto:marco_cruz@hotmail.com.br">marco_cruz@hotmail.com.br</a><br>
-                        Github: <a href="https://github.com/cruz-marco" target="_blank">cruz-marco</a><br>
-                        Linkedin: <a href="https://www.linkedin.com/in/cruz-marco-rj/" target="_blank">cruz-marco-rj</a><br>
-                        Linktree: <a href="https://linktr.ee/cruz.marco.rj" target="_blank">cruz.marco.rj</a>
-                    </p>
-                    <p><img src="./qr_contact.png" alt="Contato QR Code"></p>
-                </div>         
-        </section>
+  <!-- ========================================================================
+       CONTEÚDO PRINCIPAL (PREENCHIDO A PARTIR DE statics/data.js)
+       ======================================================================== -->
+  <main id="conteudo-principal" class="page-shell">
+    <!-- Versão completa (principal) -->
+    <div id="full-view">
+      <!-- Cabeçalho de Apresentação / Hero -->
+      <section id="topo" class="hero-card" aria-label="Apresentação profissional">
+        <div class="hero-grid">
+          <div class="photo-frame" id="profile-photo-slot"></div>
+          <div id="hero-identity"></div>
+        </div>
+      </section>
 
-        <section id="formacao">
-            <div>
-                <h2>
-                    Formação Acadêmica:
-                </h2>
-                <div class="instituicao">
-                    <h3>
-                        Unopar - Análise e Desenvolvimento de Sistemas
-                    </h3>
-                    <p class="data">Fevereiro 2021 - Dezembro 2022</p>
-                    <p>
-                        Curso generalista focado no desenvolvimento de sistemas.<br>
-                        Utilizando frameworks ágeis e em cascata, linguagens de programação (Java, Python, C e PHP), linguagem SQL e NoSQL. 
-                    </p>
-                </div>
-                <div class="instituicao">
-                    <h3>Escola DNC - Formação em Dados</h3>
-                    <p class="data">Março 2022 - Dezembro 2022</p>
-                    <p>
-                        Curso focado em análise de dados (descritiva e predidtiva), usando frameworks ágeis e CRISP-DM. <br> Trata de forma
-                        extensiva modelos de predição (supervisionados e não supervisionados), desde a fase do entendimento do negócio até
-                        o seu lançamento no ambiente de produção.
-                    </p>
-                </div>
-            </div>
-        </section>
-        <section>
-            <div>
-                <h2>
-                    Experiência:
-                </h2>
-                <ul>
-                    <li>
-                        <h3>Facilitador</h3>
-                        <h4>Escola DNC</h4>
-                        <p class="data">Janeiro 2023 - Atualmente</p>
-                        <p>
-                            Ajudar aos alunos das formações de dados e de tecnologia durante as dinâmicas nos encontros ao vivo. Direcionando-os aos objetivos propostos, contribuindo com explicações técnicas sobre a matéria, motivando e avaliando o comportamento e performance dos alunos quando necessário.
-                        </p>
-                    </li>
-                    <li>
-                        <h3>Analista de Ciência de Dados (Estudante)</h3>
-                        <h4>Escola DNC</h4>
-                        <p class="data">Junho 2022 - Dezembro 2022</p>
-                        <p>
-                            Projeto de um modelo de recomendação para uma empresa do segmento imobiliário de mercado primário.<br>
-                            Utilizando o Framework CRISP-DM, as tecnologias Python e MongoDB para limpeza dos dados, análise, organização e desenvolvimento do modelo. Com a validação do modelo, este será posto em produção no site da imobiliária e proverá recomendações para os visitantes e corretores. <br>
-                            O objetivo é que os usuários e corretores tenham mais opções de apartamentos com características semelhantes, minimizando a taxa de evasão e otimizando as vendas.
-                        </p>
-                    </li>
-                    <li>
-                        <h3>Auxiliar Financeiro</h3>
-                        <h4>Maradi Náutica Ltda - EPP</h4>
-                        <p class="data">Agosto 2011 - Janeiro 2015</p>
-                        <p>
-                            Contas a pagar e a receber, conciliação financeira, fluxo de caixa, execução de pagamentos, emissão de relatórios, elaboração e revisão de propostas de venda.                            
-                        </p>
-                    </li>
-                    <li>
-                        <h3>Assistente Administrativo</h3>
-                        <h4>New Life Conservação de Elevadores Ltda</h4>
-                        <p class="data">Abril 2008 - Julho 2011</p>
-                        <p>
-                            Execução de rotinas de escritório, organização de arquivo, emissão de propostas de vendas, ordens de serviço, atendimento ao cliente.
-                        </p>
-                    </li>
-                </ul>
-            </div>
-        </section>
-        <section>            
-            <h2>
-                Habilidades:
-            </h2>
-            <div id="habilidades">
-                <div id="langs_db">
-                    <h3>Linguagens:</h3>
-                    <ul>
-                        <li>Python
-                            <ul>
-                                <li>Flask</li>
-                                <li>Django</li>
-                                <li>FastAPI</li>
-                            </ul>
-                        </li>
-                        <li>Java</li>
-                        <li>PHP</li>
-                        <li>C</li>
-                        <li>HTML5</li>
-                        <li>CSS3</li>
-                        <li>REST</li>
-                    </ul>
-               
-                    <h3>Bancos de Dados:</h3>
-                    <ul>
-                        <li>SQL</li>
-                        <li>MySQL</li>
-                        <li>MongoDB</li>
-                    </ul>
-                            
+      <!-- Seções independentes e expansíveis renderizadas via JavaScript -->
+      <div id="sections-root"></div>
 
-                    <h3>Softwares:</h3>
-                    <ul>
-                        <li>Microsoft Office
-                            <ul>
-                                <li>Excel</li>
-                                <li>PowerPoint</li>
-                                <li>Word</li>
-                                <li>Access</li>
-                            </ul>
-                        </li>
-                        <li>
-                            LibreOffice
-                            <ul>
-                                <li>Calc</li>
-                                <li>Writer</li>
-                                <li>Draw</li>
-                            </ul>
-                        </li>
-                        <li>PyCharm</li>
-                        <li>VSCode</li>
-                        <li>Git/GitHub/<br>
-                        GitKraken</li>                        
-                        <li>Sistemas de ERP</li>                    
-                    </ul>
-                </div>
-                
-                <div id="ciencia_dados">
-                    <h3>Ciência de Dados:</h3>
-                    <ul>                    
-                        <li>Análises Estatísticas Descritiva e Inferencial</li>
-                        <li>Testes de Significância Estatística</li>
-                        <li>Processamento de Dados</li>
-                        <li>CRISP-DM</li>                                                                
-                        <li>
-                            Machine Learning
-                            <ul>
-                                <li>
-                                    Modelos Supervisionados
-                                    <ul>
-                                        <li>Regressão</li>
-                                        <li>Classificação</li>
-                                    </ul>
-                                </li>
-                                <li>
-                                    Modelos Não Supervisionados
-                                    <ul>
-                                        <li>Clusterização</li>
-                                        <li>Redução de Dimensionalidade</li>
-                                        <li>Sistemas de Recomendação</li>
-                                    </ul>
-                                </li>
-                            </ul>
-                        </li>
-                        <li>Jupyter Notebook</li>
-                        <li>Pandas</li>
-                        <li>Matplotlib</li>
-                        <li>Seaborn</li>
-                        <li>XGBoost</li>
-                        <li>Numpy</li>
-                        <li>StatsModels</li>
-                        <li>Scipy</li>
-                        <li>Scikit-Learn</li>
-                        <li>DataBricks</li>
-                        <li>PySpark</li>
-                        <li>MLflow</li>
-                        <li>ETL/ELT</li>                    
-                        <li>PowerBI</li>                        
-                        <li>Metabase</li>                    
-                    </ul>
-                </div>
+      <noscript>
+        <div style="padding:20px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#111;">
+          Este currículo interativo utiliza JavaScript para renderizar os dados e controles de navegação. Ative o JavaScript no navegador para visualizar todo o conteúdo.
+        </div>
+      </noscript>
+    </div>
 
-                <div id="sist_other">
-                    <h3>Sistemas Operacionais:</h3>                
-                    <ul>
-                        <li>Linux</li>
-                        <li>Windows</li>
-                        <li>MacOS</li>
-                    </ul>
+    <!-- Versão resumida imprimível (preenchida via statics/summary.js) -->
+    <div id="summary-view" class="summary-view" hidden aria-label="Versão resumida imprimível do currículo (3 páginas)"></div>
+  </main>
 
-                    <h3>Outras Habilidades:</h3>
-                    <ul>
-                        <li>Frameworks Ágeis
-                            <ul>
-                                <li>Scrum</li>
-                                <li>Extreme Programming</li>
-                            </ul>
-                        </li>
-                        <li>Manutenção de Microcomputadores, Notebooks e Servidores</li>                    
-                    </ul>
-                </div>
-            </div>
-        </section>
-        <section>
-            <h2>
-                Idiomas:
-            </h2>
-            <ul>
-                <li>Inglês - Avançado</li>
-                <li>Espanhol - Básico</li>
-                <li>Português - Nativo</li>
-            </ul>
-        </section>
-    </body>
+  <footer class="site-footer">
+    <div id="footer-text"></div>
+    <a href="#topo" class="back-to-top" aria-label="Voltar ao topo da página">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 15l-6-6-6 6"></path>
+      </svg>
+      Voltar ao topo
+    </a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./statics/data.js"></script>
+  <script src="./statics/app.js"></script>
+  <script src="./statics/summary.js"></script>
+</body>
 </html>
