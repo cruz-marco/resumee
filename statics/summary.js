@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var ORIGINAL_TITLE = document.title;
+  var savedTitleBeforePrint = null;
   var currentView = "full";
 
   function esc(value) {
@@ -13,7 +13,22 @@
       .replace(/'/g, "&#39;");
   }
 
+  function getActiveData() {
+    if (window.CV_I18N) {
+      return window.CV_I18N.getResumeData();
+    }
+    return typeof RESUME_DATA !== "undefined" ? RESUME_DATA : null;
+  }
+
+  function getActiveStrings() {
+    return window.CV_I18N ? window.CV_I18N.getStrings() : null;
+  }
+
   function getSummaryConfig() {
+    if (window.CV_I18N) {
+      var cfg = window.CV_I18N.getSummaryConfig();
+      if (cfg) return cfg;
+    }
     if (typeof SUMMARY_CONFIG !== "undefined" && SUMMARY_CONFIG) {
       return SUMMARY_CONFIG;
     }
@@ -33,7 +48,8 @@
 
   function isAdvanced(level) {
     if (!level) return false;
-    return level.toLowerCase().indexOf("avan") !== -1;
+    var norm = level.toLowerCase();
+    return norm.indexOf("avan") !== -1 || norm.indexOf("adv") !== -1;
   }
 
   function formatSkillsLine(items, includeBasic) {
@@ -93,7 +109,7 @@
     );
   }
 
-  function renderPage1(data, cfg) {
+  function renderPage1(data, cfg, st) {
     var p = data.profile;
 
     var diffHtml = (p.differentials || []).map(function (d) {
@@ -121,26 +137,24 @@
       );
     }).join("");
 
-    var skillsNote = cfg.includeBasicSkills
-      ? "Itens em <strong>negrito</strong> indicam nível Avançado; demais itens correspondem aos níveis Intermediário, Básico ou sem nível declarado."
-      : "Itens em <strong>negrito</strong> indicam nível Avançado; demais itens correspondem ao nível Intermediário (ou sem nível declarado). Conhecimentos básicos constam na versão completa.";
+    var skillsNote = cfg.includeBasicSkills ? st.skillsNoteWithBasic : st.skillsNoteNoBasic;
 
     return (
       '<article class="summary-sheet" id="summary-page-1">' +
-        '<div class="summary-page-label">Página 1 de 3 · Prévia A4</div>' +
+        '<div class="summary-page-label">' + esc(st.pageLabel(1)) + "</div>" +
         renderHero(data) +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">01</span>Perfil Profissional</h2>' +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">01</span>' + esc(st.secProfile) + "</h2>" +
           '<blockquote class="sum-quote">' + esc(p.quote) + "</blockquote>" +
-          (p.summaryParagraphs || []).map(function (t) {
-            return '<p class="sum-paragraph">' + esc(t) + "</p>";
+          (p.summaryParagraphs || []).map(function (txt) {
+            return '<p class="sum-paragraph">' + esc(txt) + "</p>";
           }).join("") +
           '<ul class="sum-diff-grid">' + diffHtml + "</ul>" +
         "</section>" +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">02</span>Competências Técnicas &amp; Idiomas</h2>' +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">02</span>' + esc(st.secSkills) + "</h2>" +
           '<div class="sum-skills-grid">' + skillCards + "</div>" +
           '<p class="sum-note">' + skillsNote + "</p>" +
           '<div class="sum-langs-grid">' + langsHtml + "</div>" +
@@ -149,7 +163,7 @@
     );
   }
 
-  function renderPage2(data, cfg) {
+  function renderPage2(data, cfg, st) {
     var expHtml = (data.experiences || []).map(function (exp) {
       var showSummary = true;
       if (cfg.showExperienceSummary && Object.prototype.hasOwnProperty.call(cfg.showExperienceSummary, exp.id)) {
@@ -172,7 +186,7 @@
         : "";
 
       var techHtml = exp.tech && exp.tech.length
-        ? '<div class="sum-tech-line"><strong>Stack / Foco:</strong> ' + esc(exp.tech.join(" · ")) + "</div>"
+        ? '<div class="sum-tech-line"><strong>' + esc(st.stackLabel) + "</strong> " + esc(exp.tech.join(" · ")) + "</div>"
         : "";
 
       return (
@@ -196,7 +210,7 @@
     var projHtml = (data.projects || []).map(function (proj) {
       var toneClass = proj.statusBadge && proj.statusBadge.tone === "info" ? " info" : "";
       var linkHtml = proj.link
-        ? '<a href="' + esc(proj.link) + '" target="_blank" rel="noopener noreferrer" class="sum-proj-link">Repositório: ' + esc(proj.link.replace(/^https?:\/\//, "")) + "</a>"
+        ? '<a href="' + esc(proj.link) + '" target="_blank" rel="noopener noreferrer" class="sum-proj-link">' + esc(st.repoPrefix + proj.link.replace(/^https?:\/\//, "")) + "</a>"
         : "";
 
       return (
@@ -209,10 +223,10 @@
             '<span class="sum-badge' + toneClass + '">' + esc(proj.statusBadge ? proj.statusBadge.text : "") + "</span>" +
           "</div>" +
           '<p class="sum-proj-text">' + esc(proj.description) + "</p>" +
-          (cfg.showProjectRole && proj.role ? '<p class="sum-proj-text"><strong>Participação:</strong> ' + esc(proj.role) + "</p>" : "") +
-          '<p class="sum-proj-text"><strong>Resultados:</strong> ' + esc(proj.results) + "</p>" +
+          (cfg.showProjectRole && proj.role ? '<p class="sum-proj-text"><strong>' + esc(st.roleLabel) + "</strong> " + esc(proj.role) + "</p>" : "") +
+          '<p class="sum-proj-text"><strong>' + esc(st.resultsLabel) + "</strong> " + esc(proj.results) + "</p>" +
           '<div class="sum-proj-footer">' +
-            '<div class="sum-tech-line"><strong>Tecnologias:</strong> ' + esc((proj.tech || []).join(" · ")) + "</div>" +
+            '<div class="sum-tech-line"><strong>' + esc(st.techLabel) + "</strong> " + esc((proj.tech || []).join(" · ")) + "</div>" +
             linkHtml +
           "</div>" +
         "</div>"
@@ -221,23 +235,23 @@
 
     return (
       '<article class="summary-sheet" id="summary-page-2">' +
-        '<div class="summary-page-label">Página 2 de 3 · Prévia A4</div>' +
-        renderRunningHeader(data, "Currículo Resumido · Experiência & Projetos") +
+        '<div class="summary-page-label">' + esc(st.pageLabel(2)) + "</div>" +
+        renderRunningHeader(data, st.runningPage2) +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">03</span>Experiência Profissional</h2>' +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">03</span>' + esc(st.secExp) + "</h2>" +
           '<div class="sum-exp-list">' + expHtml + "</div>" +
         "</section>" +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">04</span>Projetos Profissionais &amp; Acadêmicos</h2>' +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">04</span>' + esc(st.secProj) + "</h2>" +
           '<div class="sum-projects-grid">' + projHtml + "</div>" +
         "</section>" +
       "</article>"
     );
   }
 
-  function renderPage3(data, cfg) {
+  function renderPage3(data, cfg, st, t) {
     var eduHtml = (data.education || []).map(function (edu) {
       return (
         '<div class="sum-edu-card">' +
@@ -269,9 +283,10 @@
     var remaining = Math.max(0, allCerts.length - picked.length);
 
     var certsHtml = picked.map(function (cert) {
-      var toneClass = cert.type === "Curso Livre / Treinamento" ? " info" : "";
+      var isCourse = cert.type === (t ? t.certTypeCourse : "Curso Livre / Treinamento");
+      var toneClass = isCourse ? " info" : "";
       var linkHtml = cert.verifyUrl
-        ? '<a href="' + esc(cert.verifyUrl) + '" target="_blank" rel="noopener noreferrer" class="sum-cert-link">Verificar credencial oficial</a>'
+        ? '<a href="' + esc(cert.verifyUrl) + '" target="_blank" rel="noopener noreferrer" class="sum-cert-link">' + esc(st.verifyLink) + "</a>"
         : "";
       return (
         '<div class="sum-cert-card">' +
@@ -281,41 +296,39 @@
           "</div>" +
           '<h3 class="sum-cert-title">' + esc(cert.title) + "</h3>" +
           '<div class="sum-cert-issuer">' + esc(cert.issuer) + "</div>" +
-          '<div class="sum-cert-meta"><strong>Data:</strong> ' + esc(cert.date) + "</div>" +
-          (cert.code ? '<div class="sum-cert-code">Reg.: ' + esc(cert.code) + "</div>" : "") +
+          '<div class="sum-cert-meta"><strong>' + esc(st.dateLabel) + "</strong> " + esc(cert.date) + "</div>" +
+          (cert.code ? '<div class="sum-cert-code">' + esc(st.regPrefix + cert.code) + "</div>" : "") +
           linkHtml +
         "</div>"
       );
     }).join("");
 
     var remainingNote = remaining > 0
-      ? '<div class="sum-callout"><strong>Histórico completo de qualificações:</strong> Além das ' +
-        picked.length + " credenciais principais acima, a versão completa deste currículo reúne mais " +
-        remaining + " cursos livres e treinamentos verificáveis (incluindo módulos de LGPD/Proteção de Dados, Compliance, SQL, Python, Java, Machine Learning, Gestão de Riscos ISO 31000, Gestão de Contratos e Documentos), todos sem expiração informada.</div>"
+      ? '<div class="sum-callout">' + st.remainingNote(picked.length, remaining) + "</div>"
       : "";
 
     var meta = data.meta || {};
 
     return (
       '<article class="summary-sheet" id="summary-page-3">' +
-        '<div class="summary-page-label">Página 3 de 3 · Prévia A4</div>' +
-        renderRunningHeader(data, "Currículo Resumido · Formação & Certificações") +
+        '<div class="summary-page-label">' + esc(st.pageLabel(3)) + "</div>" +
+        renderRunningHeader(data, st.runningPage3) +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">05</span>Formação Acadêmica</h2>' +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">05</span>' + esc(st.secEdu) + "</h2>" +
           '<div class="sum-edu-list">' + eduHtml + "</div>" +
         "</section>" +
 
         '<section class="sum-section">' +
-          '<h2 class="sum-section-title"><span class="sum-section-idx">06</span>Certificações &amp; Formações em Destaque</h2>' +
-          '<p class="sum-note">Seleção das principais certificações profissionais, formação livre, proficiência em inglês e cursos estratégicos (versão completa contém todos os ' + allCerts.length + " registros).</p>" +
+          '<h2 class="sum-section-title"><span class="sum-section-idx">06</span>' + esc(st.secCerts) + "</h2>" +
+          '<p class="sum-note">' + esc(st.certsSubtitle(allCerts.length)) + "</p>" +
           '<div class="sum-certs-grid">' + certsHtml + "</div>" +
           remainingNote +
         "</section>" +
 
         '<footer class="sum-footer">' +
-          "<span>" + esc(data.profile.fullName) + " · Versão resumida (3 páginas)</span>" +
-          "<span>Atualizado em: " + esc(meta.lastReviewDate || "") + "</span>" +
+          "<span>" + esc(data.profile.fullName) + " · " + esc(st.footerLeft) + "</span>" +
+          "<span>" + esc(st.footerUpdated) + " " + esc(meta.lastReviewDate || "") + "</span>" +
         "</footer>" +
       "</article>"
     );
@@ -323,22 +336,24 @@
 
   function renderSummary() {
     var root = document.getElementById("summary-view");
-    if (!root || typeof RESUME_DATA === "undefined") return;
+    var data = getActiveData();
+    var t = getActiveStrings();
+    if (!root || !data || !t) return;
 
+    var st = t.summary;
     var cfg = getSummaryConfig();
     root.innerHTML =
       '<div class="summary-toolbar">' +
-        "<div><strong>Versão resumida (prévia A4 · 3 páginas)</strong> — ideal para envio rápido e impressão.</div>" +
+        "<div><strong>" + esc(st.toolbarTitle) + "</strong> " + esc(st.toolbarDesc) + "</div>" +
         '<div class="summary-toolbar-actions">' +
-          '<button type="button" class="sum-tool-btn" id="btn-summary-back">Voltar à versão completa</button>' +
-          '<button type="button" class="sum-tool-btn primary" id="btn-summary-print">Imprimir / Salvar PDF</button>' +
+          '<button type="button" class="sum-tool-btn" id="btn-summary-back">' + esc(st.backToFull) + "</button>" +
+          '<button type="button" class="sum-tool-btn primary" id="btn-summary-print">' + esc(st.printBtn) + "</button>" +
         "</div>" +
       "</div>" +
-      renderPage1(RESUME_DATA, cfg) +
-      renderPage2(RESUME_DATA, cfg) +
-      renderPage3(RESUME_DATA, cfg);
+      renderPage1(data, cfg, st) +
+      renderPage2(data, cfg, st) +
+      renderPage3(data, cfg, st, t);
 
-    // Fallback caso a imagem local não carregue
     var img = root.querySelector("img[data-sum-fallback]");
     if (img) {
       img.addEventListener("error", function () {
@@ -358,14 +373,22 @@
   function closeMobileDrawer() {
     var drawer = document.getElementById("mobile-drawer");
     var mobileBtn = document.getElementById("btn-mobile-menu");
+    var t = getActiveStrings();
     if (drawer && drawer.classList.contains("open")) {
       drawer.classList.remove("open");
       drawer.setAttribute("aria-hidden", "true");
     }
     if (mobileBtn) {
       mobileBtn.setAttribute("aria-expanded", "false");
-      mobileBtn.setAttribute("aria-label", "Abrir menu de navegação");
+      mobileBtn.setAttribute("aria-label", t ? t.mobileMenuOpenAria : "Abrir menu de navegação");
     }
+  }
+
+  function updateMobileToggleLabel() {
+    var btnMobile = document.getElementById("btn-view-toggle-mobile");
+    var t = getActiveStrings();
+    if (!btnMobile || !t) return;
+    btnMobile.textContent = currentView === "summary" ? t.viewFullMobile : t.viewSummaryMobile;
   }
 
   function setView(mode) {
@@ -374,7 +397,6 @@
     var summaryRoot = document.getElementById("summary-view");
     var btnFull = document.getElementById("btn-view-full");
     var btnSummary = document.getElementById("btn-view-summary");
-    var btnMobile = document.getElementById("btn-view-toggle-mobile");
 
     document.documentElement.setAttribute("data-cv-view", currentView);
     if (summaryRoot) summaryRoot.hidden = !isSummary;
@@ -387,11 +409,7 @@
       btnSummary.classList.toggle("active", isSummary);
       btnSummary.setAttribute("aria-pressed", String(isSummary));
     }
-    if (btnMobile) {
-      btnMobile.textContent = isSummary
-        ? "Ver versão completa"
-        : "Ver versão resumida (3 págs.)";
-    }
+    updateMobileToggleLabel();
 
     closeMobileDrawer();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -399,13 +417,21 @@
 
   function initPrintFilename() {
     window.addEventListener("beforeprint", function () {
-      if (typeof RESUME_DATA === "undefined") return;
-      var suffix = currentView === "summary" ? "Resumido" : "Completo";
-      document.title = "Marco_Antonio_da_Silva_Cruz_Curriculo_" + suffix;
+      var t = getActiveStrings();
+      if (!t) return;
+      savedTitleBeforePrint = document.title;
+      var suffix = currentView === "summary" ? t.printSuffixSummary : t.printSuffixFull;
+      document.title = t.printFilenamePrefix + suffix;
     });
 
     window.addEventListener("afterprint", function () {
-      document.title = ORIGINAL_TITLE;
+      if (savedTitleBeforePrint !== null) {
+        document.title = savedTitleBeforePrint;
+        savedTitleBeforePrint = null;
+      } else {
+        var t = getActiveStrings();
+        if (t) document.title = t.pageTitle;
+      }
     });
   }
 
@@ -425,7 +451,12 @@
       });
     }
 
-    // Permite abrir diretamente em modo resumido via ?versao=resumida
+    document.addEventListener("cv:langchange", function () {
+      renderSummary();
+      updateMobileToggleLabel();
+    });
+
+    // Permite abrir diretamente em modo resumido via ?versao=resumida ou ?view=summary
     var params = new URLSearchParams(window.location.search);
     var v = (params.get("versao") || params.get("view") || "").toLowerCase();
     setView(v === "resumida" || v === "summary" ? "summary" : "full");

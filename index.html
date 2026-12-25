@@ -30,7 +30,12 @@
       </nav>
 
       <div class="nav-actions">
-        <div class="view-switcher sum-hide-mobile" role="group" aria-label="Escolher versão do currículo">
+        <div class="lang-switcher" role="group" id="lang-switcher" aria-label="Escolher idioma do currículo">
+          <button type="button" class="lang-switch-btn active" id="btn-lang-pt" data-lang-btn="pt" aria-pressed="true" title="Português">PT</button>
+          <button type="button" class="lang-switch-btn" id="btn-lang-en" data-lang-btn="en" aria-pressed="false" title="English">EN</button>
+        </div>
+
+        <div class="view-switcher sum-hide-mobile" role="group" id="view-switcher" aria-label="Escolher versão do currículo">
           <button type="button" class="view-switch-btn active" id="btn-view-full" aria-pressed="true">Completa</button>
           <button type="button" class="view-switch-btn" id="btn-view-summary" aria-pressed="false">Resumida (3 págs.)</button>
         </div>
@@ -54,7 +59,7 @@
             <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"></path>
             <rect x="6" y="14" width="12" height="8"></rect>
           </svg>
-          <span class="btn-label">PDF / Imprimir</span>
+          <span class="btn-label" id="print-label">PDF / Imprimir</span>
         </button>
 
         <button type="button" class="icon-btn mobile-menu-btn" id="btn-mobile-menu" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="mobile-drawer">
@@ -70,6 +75,10 @@
     <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
       <ul id="mobile-nav-links"></ul>
       <div class="mobile-drawer-actions">
+        <div class="lang-switcher mobile-lang-switcher" role="group" id="lang-switcher-mobile" aria-label="Escolher idioma do currículo">
+          <button type="button" class="lang-switch-btn active" id="btn-lang-pt-mobile" data-lang-btn="pt" aria-pressed="true">Português</button>
+          <button type="button" class="lang-switch-btn" id="btn-lang-en-mobile" data-lang-btn="en" aria-pressed="false">English</button>
+        </div>
         <button type="button" class="icon-btn" id="btn-view-toggle-mobile">
           Ver versão resumida (3 págs.)
         </button>
@@ -115,17 +124,19 @@
 
   <footer class="site-footer">
     <div id="footer-text"></div>
-    <a href="#topo" class="back-to-top" aria-label="Voltar ao topo da página">
+    <a href="#topo" class="back-to-top" id="back-to-top-link" aria-label="Voltar ao topo da página">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M18 15l-6-6-6 6"></path>
       </svg>
-      Voltar ao topo
+      <span id="back-to-top-label">Voltar ao topo</span>
     </a>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./statics/data.js"></script>
+  <script src="./statics/data-en.js"></script>
+  <script src="./statics/i18n.js"></script>
   <script src="./statics/app.js"></script>
   <script src="./statics/summary.js"></script>
 </body>
