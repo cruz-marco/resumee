@@ -384,33 +384,35 @@
     }
   }
 
-  function updateMobileToggleLabel() {
+  function updateViewToggleLabels() {
+    var isSummary = currentView === "summary";
+    var btnToggle = document.getElementById("btn-view-toggle");
+    var labelToggle = document.getElementById("view-toggle-label");
     var btnMobile = document.getElementById("btn-view-toggle-mobile");
     var t = getActiveStrings();
-    if (!btnMobile || !t) return;
-    btnMobile.textContent = currentView === "summary" ? t.viewFullMobile : t.viewSummaryMobile;
+    if (!t) return;
+
+    if (btnToggle) {
+      btnToggle.setAttribute("aria-pressed", String(isSummary));
+      btnToggle.setAttribute("aria-label", isSummary ? t.viewFullAria : t.viewSummaryAria);
+    }
+    if (labelToggle) {
+      labelToggle.textContent = isSummary ? t.viewFull : t.viewSummary;
+    }
+    if (btnMobile) {
+      btnMobile.textContent = isSummary ? t.viewFullMobile : t.viewSummaryMobile;
+    }
   }
 
   function setView(mode) {
     currentView = mode === "summary" ? "summary" : "full";
     var isSummary = currentView === "summary";
     var summaryRoot = document.getElementById("summary-view");
-    var btnFull = document.getElementById("btn-view-full");
-    var btnSummary = document.getElementById("btn-view-summary");
 
     document.documentElement.setAttribute("data-cv-view", currentView);
     if (summaryRoot) summaryRoot.hidden = !isSummary;
 
-    if (btnFull) {
-      btnFull.classList.toggle("active", !isSummary);
-      btnFull.setAttribute("aria-pressed", String(!isSummary));
-    }
-    if (btnSummary) {
-      btnSummary.classList.toggle("active", isSummary);
-      btnSummary.setAttribute("aria-pressed", String(isSummary));
-    }
-    updateMobileToggleLabel();
-
+    updateViewToggleLabels();
     closeMobileDrawer();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -439,21 +441,18 @@
     renderSummary();
     initPrintFilename();
 
-    var btnFull = document.getElementById("btn-view-full");
-    var btnSummary = document.getElementById("btn-view-summary");
+    var btnToggle = document.getElementById("btn-view-toggle");
     var btnMobile = document.getElementById("btn-view-toggle-mobile");
+    var toggleView = function () {
+      setView(currentView === "summary" ? "full" : "summary");
+    };
 
-    if (btnFull) btnFull.addEventListener("click", function () { setView("full"); });
-    if (btnSummary) btnSummary.addEventListener("click", function () { setView("summary"); });
-    if (btnMobile) {
-      btnMobile.addEventListener("click", function () {
-        setView(currentView === "summary" ? "full" : "summary");
-      });
-    }
+    if (btnToggle) btnToggle.addEventListener("click", toggleView);
+    if (btnMobile) btnMobile.addEventListener("click", toggleView);
 
     document.addEventListener("cv:langchange", function () {
       renderSummary();
-      updateMobileToggleLabel();
+      updateViewToggleLabels();
     });
 
     // Permite abrir diretamente em modo resumido via ?versao=resumida ou ?view=summary

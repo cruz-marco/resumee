@@ -9,6 +9,7 @@
   <title>Marco Antônio da Silva Cruz — Currículo Digital Interativo</title>
   <link rel="stylesheet" href="./statics/style.css">
   <link rel="stylesheet" href="./statics/summary.css">
+  <link rel="stylesheet" href="./statics/tetris.css">
   <!-- Inicialização imediata do tema (sem defer, evita flash visual ao carregar) -->
   <script src="./statics/theme-init.js"></script>
 </head>
@@ -30,15 +31,24 @@
       </nav>
 
       <div class="nav-actions">
-        <div class="lang-switcher" role="group" id="lang-switcher" aria-label="Escolher idioma do currículo">
-          <button type="button" class="lang-switch-btn active" id="btn-lang-pt" data-lang-btn="pt" aria-pressed="true" title="Português">PT</button>
-          <button type="button" class="lang-switch-btn" id="btn-lang-en" data-lang-btn="en" aria-pressed="false" title="English">EN</button>
-        </div>
+        <button type="button" class="icon-btn" id="btn-lang-toggle" aria-label="Switch to English">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"></path>
+          </svg>
+          <span class="btn-label" id="lang-toggle-label">EN</span>
+        </button>
 
-        <div class="view-switcher sum-hide-mobile" role="group" id="view-switcher" aria-label="Escolher versão do currículo">
-          <button type="button" class="view-switch-btn active" id="btn-view-full" aria-pressed="true">Completa</button>
-          <button type="button" class="view-switch-btn" id="btn-view-summary" aria-pressed="false">Resumida (3 págs.)</button>
-        </div>
+        <button type="button" class="icon-btn sum-hide-mobile" id="btn-view-toggle" aria-label="Ver versão resumida">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span class="btn-label" id="view-toggle-label">Resumida</span>
+        </button>
 
         <button type="button" class="icon-btn hide-tablet" id="btn-toggle-all" aria-label="Expandir ou recolher todas as seções">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -75,12 +85,11 @@
     <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
       <ul id="mobile-nav-links"></ul>
       <div class="mobile-drawer-actions">
-        <div class="lang-switcher mobile-lang-switcher" role="group" id="lang-switcher-mobile" aria-label="Escolher idioma do currículo">
-          <button type="button" class="lang-switch-btn active" id="btn-lang-pt-mobile" data-lang-btn="pt" aria-pressed="true">Português</button>
-          <button type="button" class="lang-switch-btn" id="btn-lang-en-mobile" data-lang-btn="en" aria-pressed="false">English</button>
-        </div>
+        <button type="button" class="icon-btn" id="btn-lang-toggle-mobile" aria-label="Switch to English">
+          <span id="lang-toggle-label-mobile">English</span>
+        </button>
         <button type="button" class="icon-btn" id="btn-view-toggle-mobile">
-          Ver versão resumida (3 págs.)
+          Ver versão resumida
         </button>
         <button type="button" class="icon-btn" id="btn-toggle-all-mobile">
           <span id="toggle-all-label-mobile">Recolher tudo</span>
@@ -139,5 +148,6 @@
   <script src="./statics/i18n.js"></script>
   <script src="./statics/app.js"></script>
   <script src="./statics/summary.js"></script>
+  <script src="./statics/tetris.js"></script>
 </body>
 </html>

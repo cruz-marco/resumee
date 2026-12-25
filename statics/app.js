@@ -90,24 +90,15 @@ function updateStaticChrome() {
   const mainNav = document.querySelector("header.top-nav nav");
   if (mainNav) mainNav.setAttribute("aria-label", t.navAria);
 
-  const langSwitcher = document.getElementById("lang-switcher");
-  if (langSwitcher) langSwitcher.setAttribute("aria-label", t.langSwitcherAria);
-  const langSwitcherMobile = document.getElementById("lang-switcher-mobile");
-  if (langSwitcherMobile) langSwitcherMobile.setAttribute("aria-label", t.langSwitcherAria);
+  const btnLang = document.getElementById("btn-lang-toggle");
+  const langLabel = document.getElementById("lang-toggle-label");
+  if (btnLang) btnLang.setAttribute("aria-label", t.langToggleAria);
+  if (langLabel) langLabel.textContent = t.langToggleLabel;
 
-  document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
-    const isActive = btn.getAttribute("data-lang-btn") === lang;
-    btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-pressed", String(isActive));
-  });
-
-  const viewSwitcher = document.getElementById("view-switcher");
-  if (viewSwitcher) viewSwitcher.setAttribute("aria-label", t.viewSwitcherAria);
-
-  const btnFull = document.getElementById("btn-view-full");
-  if (btnFull) btnFull.textContent = t.viewFull;
-  const btnSummary = document.getElementById("btn-view-summary");
-  if (btnSummary) btnSummary.textContent = t.viewSummary;
+  const btnLangMobile = document.getElementById("btn-lang-toggle-mobile");
+  const langLabelMobile = document.getElementById("lang-toggle-label-mobile");
+  if (btnLangMobile) btnLangMobile.setAttribute("aria-label", t.langToggleAria);
+  if (langLabelMobile) langLabelMobile.textContent = t.langToggleLabelMobile;
 
   const btnToggleAll = document.getElementById("btn-toggle-all");
   if (btnToggleAll) btnToggleAll.setAttribute("aria-label", t.toggleAllAria);
@@ -671,15 +662,17 @@ function initTheme() {
   }
 }
 
-/* Seletor de idioma PT / EN */
+/* Seletor de idioma contextual PT / EN */
 function initLanguageSwitcher() {
-  document.addEventListener("click", (event) => {
-    const btn = event.target.closest("[data-lang-btn]");
-    if (!btn) return;
-    const targetLang = btn.getAttribute("data-lang-btn");
-    if (!targetLang || targetLang === getLang()) return;
-    window.CV_I18N.setLang(targetLang, { persist: true, userInitiated: true });
-  });
+  const toggleLang = () => {
+    const next = getLang() === "en" ? "pt" : "en";
+    window.CV_I18N.setLang(next, { persist: true, userInitiated: true });
+  };
+
+  const btnLang = document.getElementById("btn-lang-toggle");
+  const btnLangMobile = document.getElementById("btn-lang-toggle-mobile");
+  if (btnLang) btnLang.addEventListener("click", toggleLang);
+  if (btnLangMobile) btnLangMobile.addEventListener("click", toggleLang);
 
   document.addEventListener("cv:langchange", (event) => {
     renderFullApp(true);

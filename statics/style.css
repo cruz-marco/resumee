@@ -296,51 +296,6 @@
       flex-shrink: 0;
     }
 
-    .lang-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 2px;
-      height: 36px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface-alt);
-      flex-shrink: 0;
-    }
-
-    .lang-switch-btn {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      height: 100%;
-      padding: 0 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-      transition: background-color var(--transition), color var(--transition);
-    }
-
-    .lang-switch-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .lang-switch-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    .mobile-lang-switcher {
-      flex: 1 1 100%;
-      height: 40px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
     .icon-btn {
       display: inline-flex;
       align-items: center;
